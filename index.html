@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Магічний квадрат — 3 клас</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .container {
+    background: #fff;
+    border-radius: 24px;
+    padding: 30px;
+    max-width: 700px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  h1 {
+    text-align: center;
+    color: #5b2c8e;
+    font-size: 2em;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 1.1em;
+    margin-bottom: 20px;
+  }
+
+  .info-box {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    font-size: 1.05em;
+    line-height: 1.6;
+  }
+
+  .info-box strong {
+    font-size: 1.15em;
+  }
+
+  .info-box .example {
+    background: rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 10px 15px;
+    margin-top: 10px;
+    font-family: monospace;
+    font-size: 1.1em;
+  }
+
+  .level-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .level-tab {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 30px;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: white;
+  }
+
+  .level-tab:nth-child(1) { background: #4CAF50; }
+  .level-tab:nth-child(2) { background: #FF9800; }
+  .level-tab:nth-child(3) { background: #f44336; }
+
+  .level-tab.active {
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+
+  .level-tab:hover { transform: scale(1.05); }
+
+  .puzzle-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .grid-wrapper {
+    position: relative;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 80px);
+    grid-template-rows: repeat(3, 80px);
+    gap: 6px;
+    background: #e0e0e0;
+    padding: 6px;
+    border-radius: 16px;
+  }
+
+  .cell {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8em;
+    font-weight: bold;
+    border-radius: 10px;
+    transition: all 0.3s;
+  }
+
+  .cell.given {
+    background: #e3f2fd;
+    color: #1565c0;
+  }
+
+  .cell.input-cell {
+    background: #fff9c4;
+    border: 3px dashed #f9a825;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .cell.input-cell input {
+    width: 60px;
+    height: 60px;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #e65100;
+    outline: none;
+    border-radius: 8px;
+  }
+
+  .cell.input-cell input:focus {
+    background: #fff3e0;
+    box-shadow: 0 0 10px rgba(249,168,37,0.5);
+  }
+
+  .cell.correct {
+    background: #c8e6c9 !important;
+    color: #2e7d32 !important;
+    border-color: #4CAF50 !important;
+    animation: pop 0.4s ease;
+  }
+
+  .cell.wrong {
+    background: #ffcdd2 !important;
+    color: #c62828 !important;
+    border-color: #f44336 !important;
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  .sum-labels {
+    display: grid;
+    grid-template-columns: repeat(3, 80px);
+    gap: 6px;
+    margin-top: 5px;
+  }
+
+  .sum-label {
+    text-align: center;
+    font-size: 0.85em;
+    color: #888;
+    font-weight: bold;
+  }
+
+  .row-sums {
+    position: absolute;
+    right: -70px;
+    top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .row-sum {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    font-size: 0.85em;
+    color: #888;
+    font-weight: bold;
+    padding-left: 8px;
+  }
+
+  .col-sums {
+    display: flex;
+    gap: 6px;
+    margin-top: 5px;
+  }
+
+  .col-sum {
+    width: 80px;
+    text-align: center;
+    font-size: 0.85em;
+    color: #888;
+    font-weight: bold;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 30px;
+    font-size: 1.05em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: white;
+  }
+
+  .btn-check { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+  .btn-hint { background: linear-gradient(135deg, #FF9800, #E65100); }
+  .btn-reset { background: linear-gradient(135deg, #9C27B0, #6A1B9A); }
+  .btn-new { background: linear-gradient(135deg, #2196F3, #0D47A1); }
+
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+  .btn:active { transform: translateY(0); }
+
+  .message {
+    text-align: center;
+    font-size: 1.3em;
+    font-weight: bold;
+    min-height: 40px;
+    margin-top: 10px;
+    transition: all 0.3s;
+  }
+
+  .message.success { color: #2e7d32; }
+  .message.error { color: #c62828; }
+  .message.info { color: #1565c0; }
+
+  .score-board {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .score-item {
+    text-align: center;
+  }
+
+  .score-item .label {
+    font-size: 0.85em;
+    color: #888;
+  }
+
+  .score-item .value {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: #5b2c8e;
+  }
+
+  .stars {
+    font-size: 1.5em;
+    text-align: center;
+    min-height: 40px;
+  }
+
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: fall 3s ease-in forwards;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .hint-text {
+    background: #fff3e0;
+    border-left: 4px solid #FF9800;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 0.95em;
+    color: #e65100;
+    display: none;
+  }
+
+  .hint-text.show { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 12px;
+    background: #e0e0e0;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50, #8BC34A);
+    border-radius: 6px;
+    transition: width 0.5s ease;
+  }
+
+  @media (max-width: 500px) {
+    .grid {
+      grid-template-columns: repeat(3, 65px);
+      grid-template-rows: repeat(3, 65px);
+    }
+    .cell { width: 65px; height: 65px; font-size: 1.5em; }
+    .cell.input-cell input { width: 50px; height: 50px; font-size: 1em; }
+    .row-sum { height: 65px; }
+    .col-sum { width: 65px; }
+    .row-sums { right: -55px; }
+    h1 { font-size: 1.5em; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🔢 Магічний квадрат</h1>
+  <p class="subtitle">Математика • 3 клас</p>
+
+  <div class="info-box">
+    <strong>📖 Що таке магічний квадрат?</strong><br>
+    Це таблиця 3×3, у якій сума чисел у кожному <b>рядку</b>, кожному <b>стовпчику</b> та по обох <b>діагоналях</b> однакова!
+    <div class="example">
+      Приклад: 8 + 1 + 6 = 15 ✅<br>
+      3 + 5 + 7 = 15 ✅<br>
+      4 + 9 + 2 = 15 ✅
+    </div>
+  </div>
+
+  <div class="score-board">
+    <div class="score-item">
+      <div class="label">Розв'язано</div>
+      <div class="value" id="solved">0</div>
+    </div>
+    <div class="score-item">
+      <div class="label">Спроби</div>
+      <div class="value" id="attempts">0</div>
+    </div>
+    <div class="score-item">
+      <div class="label">Рівень</div>
+      <div class="value" id="levelNum">1</div>
+    </div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+  </div>
+
+  <div class="level-tabs">
+    <button class="level-tab active" onclick="setLevel(1)">🌱 Легкий</button>
+    <button class="level-tab" onclick="setLevel(2)">🌿 Середній</button>
+    <button class="level-tab" onclick="setLevel(3)">🌳 Складний</button>
+  </div>
+
+  <div class="puzzle-area">
+    <div class="grid-wrapper">
+      <div class="grid" id="grid"></div>
+      <div class="row-sums" id="rowSums"></div>
+    </div>
+    <div class="col-sums" id="colSums"></div>
+
+    <div class="buttons">
+      <button class="btn btn-check" onclick="checkAnswer()">✅ Перевірити</button>
+      <button class="btn btn-hint" onclick="showHint()">💡 Підказка</button>
+      <button class="btn btn-reset" onclick="resetPuzzle()">🔄 Спочатку</button>
+      <button class="btn btn-new" onclick="newPuzzle()">🆕 Нове завдання</button>
+    </div>
+
+    <div class="hint-text" id="hintText"></div>
+    <div class="message" id="message"></div>
+    <div class="stars" id="stars"></div>
+  </div>
+</div>
+
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+  // Магічні квадрати 3x3 (сума = 15)
+  const magicSquares = [
+    [[8,1,6],[3,5,7],[4,9,2]],
+    [[6,1,8],[7,5,3],[2,9,4]],
+    [[4,9,2],[3,5,7],[8,1,6]],
+    [[2,9,4],[7,5,3],[6,1,8]],
+    [[8,3,4],[1,5,9],[6,7,2]],
+    [[4,3,8],[9,5,1],[2,7,6]],
+    [[6,7,2],[1,5,9],[8,3,4]],
+    [[2,7,6],[9,5,1],[4,3,8]]
+  ];
+
+  let currentLevel = 1;
+  let currentSquare = [];
+  let puzzleSquare = [];
+  let solvedCount = 0;
+  let attemptsCount = 0;
+  let totalPuzzles = 0;
+
+  function setLevel(level) {
+    currentLevel = level;
+    document.querySelectorAll('.level-tab').forEach((tab, i) => {
+      tab.classList.toggle('active', i === level - 1);
+    });
+    document.getElementById('levelNum').textContent = level;
+    newPuzzle();
+  }
+
+  function getHiddenCount() {
+    if (currentLevel === 1) return 3;
+    if (currentLevel === 2) return 5;
+    return 7;
+  }
+
+  function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function newPuzzle() {
+    const sq = magicSquares[Math.floor(Math.random() * magicSquares.length)];
+    currentSquare = sq.map(r => [...r]);
+    puzzleSquare = sq.map(r => [...r]);
+
+    const hidden = getHiddenCount();
+    const positions = [];
+    for (let r = 0; r < 3; r++)
+      for (let c = 0; c < 3; c++)
+        positions.push([r, c]);
+
+    const shuffled = shuffleArray(positions);
+    for (let i = 0; i < hidden; i++) {
+      puzzleSquare[shuffled[i][0]][shuffled[i][1]] = null;
+    }
+
+    renderGrid();
+    document.getElementById('message').textContent = '';
+    document.getElementById('message').className = 'message';
+    document.getElementById('hintText').classList.remove('show');
+    document.getElementById('stars').textContent = '';
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('grid');
+    const rowSums = document.getElementById('rowSums');
+    const colSums = document.getElementById('colSums');
+
+    grid.innerHTML = '';
+    rowSums.innerHTML = '';
+    colSums.innerHTML = '';
+
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.dataset.row = r;
+        cell.dataset.col = c;
+
+        if (puzzleSquare[r][c] !== null) {
+          cell.classList.add('given');
+          cell.textContent = puzzleSquare[r][c];
+        } else {
+          cell.classList.add('input-cell');
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.min = 1;
+          input.max = 9;
+          input.dataset.row = r;
+          input.dataset.col = c;
+          input.addEventListener('input', function() {
+            if (this.value.length > 1) this.value = this.value.slice(0, 1);
+            if (this.value === '0') this.value = '';
+          });
+          input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') checkAnswer();
+          });
+          cell.appendChild(input);
+        }
+        grid.appendChild(cell);
+      }
+
+      const rs = document.createElement('div');
+      rs.className = 'row-sum';
+      rs.textContent = '= ?';
+      rs.id = 'rsum' + r;
+      rowSums.appendChild(rs);
+    }
+
+    for (let c = 0; c < 3; c++) {
+      const cs = document.createElement('div');
+      cs.className = 'col-sum';
+      cs.textContent = '= ?';
+      cs.id = 'csum' + c;
+      colSums.appendChild(cs);
+    }
+  }
+
+  function getGridValues() {
+    const values = puzzleSquare.map(r => [...r]);
+    document.querySelectorAll('.cell.input-cell input').forEach(input => {
+      const r = parseInt(input.dataset.row);
+      const c = parseInt(input.dataset.col);
+      values[r][c] = input.value ? parseInt(input.value) : null;
+    });
+    return values;
+  }
+
+  function updateSumLabels(values) {
+    for (let r = 0; r < 3; r++) {
+      const row = values[r];
+      const sum = row.reduce((a, b) => a + (b || 0), 0);
+      const filled = row.filter(v => v !== null).length;
+      document.getElementById('rsum' + r).textContent = filled === 3 ? `= ${sum}` : '= ?';
+      document.getElementById('rsum' + r).style.color = filled === 3 ? '#4CAF50' : '#888';
+    }
+    for (let c = 0; c < 3; c++) {
+      let sum = 0, filled = 0;
+      for (let r = 0; r < 3; r++) {
+        if (values[r][c] !== null) { sum += values[r][c]; filled++; }
+      }
+      document.getElementById('csum' + c).textContent = filled === 3 ? `= ${sum}` : '= ?';
+      document.getElementById('csum' + c).style.color = filled === 3 ? '#4CAF50' : '#888';
+    }
+  }
+
+  function checkAnswer() {
+    const values = getGridValues();
+    const msg = document.getElementById('message');
+    const stars = document.getElementById('stars');
+
+    // Перевірка: всі поля заповнені?
+    let allFilled = true;
+    for (let r = 0; r < 3; r++)
+      for (let c = 0; c < 3; c++)
+        if (values[r][c] === null) allFilled = false;
+
+    if (!allFilled) {
+      msg.textContent = '✏️ Заповни всі порожні клітинки!';
+      msg.className = 'message info';
+      stars.textContent = '';
+      return;
+    }
+
+    attemptsCount++;
+    document.getElementById('attempts').textContent = attemptsCount;
+
+    // Перевірка сум
+    let allCorrect = true;
+    const targetSum = 15;
+
+    // Рядки
+    for (let r = 0; r < 3; r++) {
+      const sum = values[r].reduce((a, b) => a + b, 0);
+      if (sum !== targetSum) allCorrect = false;
+    }
+    // Стовпчики
+    for (let c = 0; c < 3; c++) {
+      let sum = 0;
+      for (let r = 0; r < 3; r++) sum += values[r][c];
+      if (sum !== targetSum) allCorrect = false;
+    }
+    // Діагоналі
+    if (values[0][0] + values[1][1] + values[2][2] !== targetSum) allCorrect = false;
+    if (values[0][2] + values[1][1] + values[2][0] !== targetSum) allCorrect = false;
+
+    // Підсвічування клітинок
+    const cells = document.querySelectorAll('.cell.input-cell');
+    cells.forEach(cell => {
+      const r = parseInt(cell.dataset.row);
+      const c = parseInt(cell.dataset.col);
+      if (values[r][c] === currentSquare[r][c]) {
+        cell.classList.add('correct');
+        cell.classList.remove('wrong');
+      } else {
+        cell.classList.add('wrong');
+        cell.classList.remove('correct');
+      }
+    });
+
+    if (allCorrect) {
+      solvedCount++;
+      totalPuzzles++;
+      document.getElementById('solved').textContent = solvedCount;
+      document.getElementById('progressFill').style.width = Math.min(100, (totalPuzzles / 10) * 100) + '%';
+
+      msg.textContent = '🎉 Чудово! Магічний квадрат розв\'язано!';
+      msg.className = 'message success';
+
+      const starCount = attemptsCount <= 1 ? 3 : attemptsCount <= 3 ? 2 : 1;
+      stars.textContent = '⭐'.repeat(starCount) + '☆'.repeat(3 - starCount);
+
+      launchConfetti();
+
+      setTimeout(() => {
+        if (totalPuzzles % 3 === 0 && currentLevel < 3) {
+          setLevel(currentLevel + 1);
+        } else {
+          newPuzzle();
+        }
+      }, 3000);
+    } else {
+      msg.textContent = '🤔 Не зовсім правильно. Сума має бути 15 у кожному рядку, стовпчику та діагоналі!';
+      msg.className = 'message error';
+      stars.textContent = '';
+    }
+
+    updateSumLabels(values);
+  }
+
+  function showHint() {
+    const hintText = document.getElementById('hintText');
+    const values = getGridValues();
+
+    // Знайти першу порожню клітинку
+    let hintR = -1, hintC = -1;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if (values[r][c] === null) {
+          hintR = r; hintC = c;
+          break;
+        }
+      }
+      if (hintR !== -1) break;
+    }
+
+    if (hintR === -1) {
+      hintText.textContent = '💡 Всі клітинки заповнені! Натисни "Перевірити".';
+    } else {
+      const answer = currentSquare[hintR][hintC];
+      const rowName = ['першому', 'другому', 'третьому'][hintR];
+      const colName = ['першому', 'другому', 'третьому'][hintC];
+      hintText.textContent = `💡 У ${rowName} рядку, ${colName} стовпчику має бути число ${answer}. Подумай: які числа ще потрібні, щоб сума дорівнювала 15?`;
+    }
+    hintText.classList.add('show');
+  }
+
+  function resetPuzzle() {
+    document.querySelectorAll('.cell.input-cell input').forEach(input => {
+      input.value = '';
+    });
+    document.querySelectorAll('.cell.input-cell').forEach(cell => {
+      cell.classList.remove('correct', 'wrong');
+    });
+    document.getElementById('message').textContent = '';
+    document.getElementById('message').className = 'message';
+    document.getElementById('hintText').classList.remove('show');
+    document.getElementById('stars').textContent = '';
+
+    const values = getGridValues();
+    updateSumLabels(values);
+  }
+
+  function launchConfetti() {
+    const container = document.getElementById('confettiContainer');
+    const colors = ['#f44336','#e91e63','#9c27b0','#673ab7','#3f51b5','#2196f3','#03a9f4','#00bcd4','#009688','#4CAF50','#8BC34A','#CDDC39','#FFC107','#FF9800','#FF5722'];
+
+    for (let i = 0; i < 60; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.left = Math.random() * 100 + '%';
+      confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      confetti.style.animationDelay = Math.random() * 2 + 's';
+      confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+      confetti.style.width = (6 + Math.random() * 8) + 'px';
+      confetti.style.height = (6 + Math.random() * 8) + 'px';
+      container.appendChild(confetti);
+    }
+
+    setTimeout(() => { container.innerHTML = ''; }, 5000);
+  }
+
+  // Оновлення міток сум при введенні
+  document.addEventListener('input', function(e) {
+    if (e.target.tagName === 'INPUT' && e.target.type === 'number') {
+      const values = getGridValues();
+      updateSumLabels(values);
+    }
+  });
+
+  // Ініціалізація
+  newPuzzle();
+</script>
+
+</body>
+</html>
